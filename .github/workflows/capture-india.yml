@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 40
     defaults:
       run:
-        shell: bash
+        shell: powershell
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,15 +24,19 @@ jobs:
         env:
           RUNNER: india
         run: |
+          $ErrorActionPreference = 'Continue'
           git config user.name "tender-capture-india"
           git config user.email "capture@users.noreply.github.com"
-          for i in 1 2 3; do
+          $done = $false
+          for ($i = 1; $i -le 3; $i++) {
             git fetch origin main
             git reset --hard origin/main
             node run.mjs
             git add feed.json
-            if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+            git diff --cached --quiet
+            if ($LASTEXITCODE -eq 0) { Write-Host "No changes"; $done = $true; break }
             git commit -m "Update tender feed (India PC)"
-            if git push origin HEAD:main; then exit 0; fi
-          done
-          exit 1
+            git push origin HEAD:main
+            if ($LASTEXITCODE -eq 0) { $done = $true; break }
+          }
+          if (-not $done) { exit 1 }
