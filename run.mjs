@@ -14,6 +14,7 @@ const RANK = { LOW: 0, MEDIUM: 1, HIGH: 2 };
 const DAY = 864e5;
 const TODAY = new Date().toISOString().slice(0, 10);
 const now = new Date().toISOString();
+console.log('Runner:', process.env.RUNNER || 'cloud');
 
 const feed = fs.existsSync(FEED) ? JSON.parse(fs.readFileSync(FEED, 'utf8')) : { version: 1, items: [], runs: [], sources: [] };
 const byKey = new Map(feed.items.map(i => [i.key, i]));
@@ -44,6 +45,8 @@ for (const cfg of SRC.sources) {
   const h = { ...(oldHealth.get(cfg.name) || {}), name: cfg.name, type: cfg.type, enabled: cfg.enabled !== false, note: cfg.note || '' };
   health.push(h);
   if (cfg.enabled === false) { h.status = 'DISABLED'; continue; }
+  // Sources marked runner:"india" only work from an Indian connection, so they run on the PC runner (RUNNER=india).
+  if ((cfg.runner === 'india') !== (process.env.RUNNER === 'india')) { if (!h.status || h.status === 'DISABLED') { h.status = 'WAITING'; h.error = 'Runs from the India PC runner.'; } continue; }
   const t0 = Date.now();
   const run = { source: cfg.name, at: now };
   const units = cfg.portals

@@ -52,8 +52,8 @@
    "client": "African Development Bank",
    "minRelevance": "MEDIUM",
    "maxNew": 80,
-   "note": "Switched off: this site blocks the GitHub robot (see the IQT Hatchable register source, which already carries these tenders). Invitations for bids and expressions of interest. Deadlines are not on the list page, so they stay blank until you verify.",
-   "enabled": false
+   "note": "Invitations for bids and expressions of interest. Deadlines are not on the list page, so they stay blank until you verify. Runs from the India PC runner.",
+   "runner": "india"
   },
   {
    "name": "Asian Development Bank",
@@ -135,8 +135,8 @@
    "country": "India",
    "minRelevance": "HIGH",
    "maxNew": 60,
-   "note": "Switched off: this site blocks the GitHub robot (see the IQT Hatchable register source, which already carries these tenders). Aggregator of Indian tenders. Check the site's terms of use before relying on it.",
-   "enabled": false
+   "note": "Aggregator of Indian tenders. Check the site's terms of use before relying on it. Runs from the India PC runner.",
+   "runner": "india"
   },
   {
    "name": "Gambia Tenders.GM",
@@ -330,8 +330,8 @@
    ],
    "minRelevance": "HIGH",
    "maxNew": 120,
-   "note": "Switched off: this site blocks the GitHub robot (see the IQT Hatchable register source, which already carries these tenders). Central and state government e-procurement portals (latest active tenders). Shows the first page of each portal.",
-   "enabled": false
+   "note": "Central and state government e-procurement portals (latest active tenders). Shows the first page of each portal. Runs from the India PC runner.",
+   "runner": "india"
   },
   {
    "name": "Added CSV files",
