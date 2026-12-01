@@ -16,7 +16,7 @@ export async function http(url, { json = true, timeout = 30000, retries = 2 } = 
       const r = await fetch(url, { signal: ac.signal, headers: { 'user-agent': UA, accept: json ? 'application/json' : '*/*' } });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return json ? await r.json() : await r.text();
-    } catch (e) { last = e; await new Promise(r => setTimeout(r, 1500 * (i + 1))); }
+    } catch (e) { last = e; const rl = /HTTP 429|HTTP 503/.test(String(e.message)); await new Promise(r => setTimeout(r, rl ? 12000 * (i + 1) : 1500 * (i + 1))); }
     finally { clearTimeout(t); }
   }
   throw last;
@@ -64,6 +64,23 @@ export async function ocds(cfg) {
       url: pick(t, 'url', 'link') || cfg.linkBase || ''
     };
   });
+}
+
+
+/** A public JSON list of tenders, e.g. the IQT Hatchable register. Accepts [..] or {tenders:[..]}. */
+export async function jsonfeed(cfg) {
+  const j = await get(cfg, cfg.url);
+  const list = Array.isArray(j) ? j : (j.tenders || j.items || j.data || j.results || []);
+  return list.map(r => ({
+    title: pick(r, 'title'),
+    client: pick(r, 'client', 'procuring_entity', 'buyer'),
+    country: pick(r, 'country') || cfg.country || '',
+    deadline: pick(r, 'deadline', 'closing_date'),
+    published: pick(r, 'captured_date', 'published'),
+    value: pick(r, 'value', 'estimated_value'), cur: pick(r, 'currency', 'cur') || '',
+    type: pick(r, 'sector') ? 'Sector: ' + pick(r, 'sector') : '', ref: pick(r, 'ref', 'id'),
+    url: pick(r, 'url', 'link')
+  })).filter(r => r.title);
 }
 
 /** RSS or Atom feed. */

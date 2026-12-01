@@ -1,6 +1,14 @@
 {
  "sources": [
   {
+   "name": "IQT Hatchable register",
+   "type": "jsonfeed",
+   "url": "https://tender-intelligence-b8yp.hatchable.site/api/public-tenders",
+   "minRelevance": "MEDIUM",
+   "maxNew": 300,
+   "note": "Daily capture done by ChatGPT, including Indian state portals, read from the Hatchable public list."
+  },
+  {
    "name": "World Bank",
    "type": "worldbank",
    "rows": 200,
@@ -17,7 +25,8 @@
    "linkBase": "https://tenders.go.ke/",
    "minRelevance": "HIGH",
    "maxNew": 60,
-   "note": "Open Contracting feed. Only tenders that clearly match IQT work (two or more keywords) are kept. {fy} fills in the current financial year automatically."
+   "note": "Open Contracting feed. Only tenders that clearly match IQT work (two or more keywords) are kept. {fy} fills in the current financial year automatically.",
+   "timeoutMs": 150000
   },
   {
    "name": "African Development Bank",
@@ -31,7 +40,8 @@
    "client": "African Development Bank",
    "minRelevance": "MEDIUM",
    "maxNew": 80,
-   "note": "Invitations for bids and expressions of interest. Deadlines are not on the list page, so they stay blank until you verify."
+   "note": "Switched off: this site blocks the GitHub robot (see the IQT Hatchable register source, which already carries these tenders). Invitations for bids and expressions of interest. Deadlines are not on the list page, so they stay blank until you verify.",
+   "enabled": false
   },
   {
    "name": "Asian Development Bank",
@@ -101,7 +111,8 @@
    "titleFormat": "mango",
    "minRelevance": "MEDIUM",
    "maxNew": 60,
-   "note": "Aggregator. Check the site's terms of use before relying on it."
+   "note": "Switched off: this site blocks the GitHub robot (see the IQT Hatchable register source, which already carries these tenders). Aggregator. Check the site's terms of use before relying on it.",
+   "enabled": false
   },
   {
    "name": "InfraLens",
@@ -112,7 +123,8 @@
    "country": "India",
    "minRelevance": "HIGH",
    "maxNew": 60,
-   "note": "Aggregator of Indian tenders. Check the site's terms of use before relying on it."
+   "note": "Switched off: this site blocks the GitHub robot (see the IQT Hatchable register source, which already carries these tenders). Aggregator of Indian tenders. Check the site's terms of use before relying on it.",
+   "enabled": false
   },
   {
    "name": "Gambia Tenders.GM",
@@ -306,7 +318,8 @@
    ],
    "minRelevance": "HIGH",
    "maxNew": 120,
-   "note": "Central and state government e-procurement portals (latest active tenders). Shows the first page of each portal."
+   "note": "Switched off: this site blocks the GitHub robot (see the IQT Hatchable register source, which already carries these tenders). Central and state government e-procurement portals (latest active tenders). Shows the first page of each portal.",
+   "enabled": false
   },
   {
    "name": "Added CSV files",
