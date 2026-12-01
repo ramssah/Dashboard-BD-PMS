@@ -221,9 +221,29 @@ export async function htmltable(cfg) {
 export async function gepnic(cfg) {
   const base = cfg.url.replace(/\?.*$/, '').replace(/\/$/, '');
   const url = base + (cfg.path || '?page=FrontEndLatestActiveTenders&service=page');
-  const html = await getText(cfg, url, 0, { retries: 0, timeout: 25000 });
-  const rows = extractRows(html, { ...cfg, url, listUrl: true, bracket: true, minCells: 5, cols: { published: 1, deadline: 2, title: 4, client: 5 }, country: 'India' });
-  if (!rows.length && /captcha/i.test(html)) throw new Error('Portal asks for a captcha');
+  const parse = h => extractRows(h, { ...cfg, url, listUrl: true, bracket: true, minCells: 5, cols: { published: 1, deadline: 2, title: 4, client: 5 }, country: 'India' });
+  if (process.env.FIXTURES) { const rows = parse(await getText(cfg, url)); return rows; }
+  // These portals keep a session cookie. Visit the home page first, then ask for the list with the cookie.
+  const jar = new Map();
+  const grab = r => { for (const c of (r.headers.getSetCookie ? r.headers.getSetCookie() : [])) { const [kv] = c.split(';'); const i = kv.indexOf('='); if (i > 0) jar.set(kv.slice(0, i).trim(), kv.slice(i + 1)); } };
+  const get = async u => {
+    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 22000);
+    try {
+      const r = await fetch(u, { signal: ac.signal, redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36', accept: 'text/html,*/*', 'accept-language': 'en-IN,en;q=0.9', cookie: [...jar].map(([k, v]) => k + '=' + v).join('; ') } });
+      grab(r);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.text();
+    } finally { clearTimeout(t); }
+  };
+  await get(base).catch(() => {});
+  let html = await get(url);
+  let rows = parse(html);
+  if (!rows.length) { html = await get(url); rows = parse(html); }
+  if (!rows.length) {
+    if (/captcha/i.test(html)) throw new Error('Portal asks for a captcha');
+    const title = (/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [, ''])[1].replace(/\s+/g, ' ').trim().slice(0, 50);
+    throw new Error(`No tender rows found (page "${title}", ${html.length} chars, ${(html.match(/<tr\b/gi) || []).length} rows)`);
+  }
   return rows;
 }
 
