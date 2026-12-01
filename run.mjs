@@ -71,7 +71,7 @@ for (const cfg of SRC.sources) {
         continue;
       }
       // New tenders must be relevant to IQT, still open, and within the per-run cap.
-      if (cfg.type !== 'csv' && (RANK[it.rel] < need || (it.deadline && it.deadline < TODAY) || added >= cap)) { skipped++; continue; }
+      if (cfg.type !== 'csv' && ((!cfg.trusted && RANK[it.rel] < need) || (it.deadline && it.deadline < TODAY) || added >= cap)) { skipped++; continue; }
       const n = { id: 'F' + Buffer.from(it.key).toString('base64url').slice(0, 14), ...it, firstSeen: now, lastSeen: now };
       byKey.set(it.key, n);
       if (n.url && !n.lu) byUrl.set(n.url, n);

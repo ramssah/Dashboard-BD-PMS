@@ -67,19 +67,20 @@ export async function ocds(cfg) {
 }
 
 
-/** A public JSON list of tenders, e.g. the IQT Hatchable register. Accepts [..] or {tenders:[..]}. */
+/** A public JSON list of tenders, e.g. the IQT Hatchable register. Accepts [..], {rows:[..]} or {tenders:[..]}. */
 export async function jsonfeed(cfg) {
   const j = await get(cfg, cfg.url);
-  const list = Array.isArray(j) ? j : (j.tenders || j.items || j.data || j.results || []);
+  const list = Array.isArray(j) ? j : (j.rows || j.tenders || j.items || j.data || j.results || []);
+  const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.]/g, '')); return n > 0 ? n : ''; };
   return list.map(r => ({
-    title: pick(r, 'title'),
-    client: pick(r, 'client', 'procuring_entity', 'buyer'),
-    country: pick(r, 'country') || cfg.country || '',
-    deadline: pick(r, 'deadline', 'closing_date'),
-    published: pick(r, 'captured_date', 'published'),
-    value: pick(r, 'value', 'estimated_value'), cur: pick(r, 'currency', 'cur') || '',
-    type: pick(r, 'sector') ? 'Sector: ' + pick(r, 'sector') : '', ref: pick(r, 'ref', 'id'),
-    url: pick(r, 'url', 'link')
+    title: pick(r, 'name_of_tender', 'title'),
+    client: pick(r, 'client', 'procuring_entity', 'buyer') || pick(r, 'funding_agency'),
+    country: (c => /^not stated$/i.test(c) ? '' : c)(String(pick(r, 'country') || cfg.country || '')),
+    deadline: pick(r, 'submission_date', 'deadline', 'closing_date'),
+    published: pick(r, 'first_seen', 'captured_at', 'captured_date', 'published'),
+    value: num(pick(r, 'project_budget', 'value', 'estimated_value')), cur: pick(r, 'currency', 'cur') || '',
+    type: pick(r, 'tender_type', 'sector'), ref: pick(r, 'ref', 'id'),
+    url: pick(r, 'document_link', 'url', 'link')
   })).filter(r => r.title);
 }
 

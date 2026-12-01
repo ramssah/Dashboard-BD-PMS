@@ -3,10 +3,11 @@
   {
    "name": "IQT Hatchable register",
    "type": "jsonfeed",
-   "url": "https://tender-intelligence-b8yp.hatchable.site/api/public-tenders",
+   "url": "https://tender-intelligence-b8yp.hatchable.site/api/public-dashboard",
    "minRelevance": "MEDIUM",
    "maxNew": 300,
-   "note": "Daily capture done by ChatGPT, including Indian state portals, read from the Hatchable public list."
+   "note": "IQT Hatchable consulting list (already screened by the daily ChatGPT capture, so it is not filtered again here).",
+   "trusted": true
   },
   {
    "name": "World Bank",
