@@ -71,6 +71,7 @@ export async function ocds(cfg) {
 export async function jsonfeed(cfg) {
   const j = await get(cfg, cfg.url);
   const list = Array.isArray(j) ? j : (j.rows || j.tenders || j.items || j.data || j.results || []);
+  const ex = cfg.excludeTitle ? new RegExp(cfg.excludeTitle, 'i') : null, keep = cfg.keepTitle ? new RegExp(cfg.keepTitle, 'i') : null;
   const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.]/g, '')); return n > 0 ? n : ''; };
   return list.map(r => ({
     title: pick(r, 'name_of_tender', 'title'),
@@ -80,8 +81,8 @@ export async function jsonfeed(cfg) {
     published: pick(r, 'first_seen', 'captured_at', 'captured_date', 'published'),
     value: num(pick(r, 'project_budget', 'value', 'estimated_value')), cur: pick(r, 'currency', 'cur') || '',
     type: pick(r, 'tender_type', 'sector'), ref: pick(r, 'ref', 'id'),
-    url: pick(r, 'document_link', 'url', 'link')
-  })).filter(r => r.title);
+    url: pick(r, 'document_link', 'url', 'link'), rel: pick(r, 'relevance')
+  })).filter(r => r.title && (!ex || !ex.test(r.title) || (keep && keep.test(r.title))) && (!cfg.minSourceRelevance || ({ LOW: 1, MEDIUM: 2, HIGH: 3 }[String(r.rel || '').toUpperCase()] || 0) >= ({ LOW: 1, MEDIUM: 2, HIGH: 3 }[cfg.minSourceRelevance] || 0)));
 }
 
 /** RSS or Atom feed. */

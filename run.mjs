@@ -90,9 +90,9 @@ for (const cfg of SRC.sources) {
   console.log(`${status.padEnd(7)} ${cfg.name}  fetched=${seen} new=${added} skipped=${skipped} ${h.units || ''} ${detail.slice(0, 160)}`);
 }
 
-// Keep the feed small: drop tenders closed for 3 weeks, and undated ones not seen for 75 days.
+// Keep the feed small: keep open tenders; drop ones closed for more than 2 months, and undated ones not seen for 60 days.
 let items = [...byKey.values()].filter(i =>
-  i.deadline ? Date.parse(i.deadline) > Date.now() - 21 * DAY : Date.parse(i.firstSeen || now) > Date.now() - 75 * DAY);
+  i.deadline ? Date.parse(i.deadline) > Date.now() - 60 * DAY : Date.parse(i.firstSeen || now) > Date.now() - 60 * DAY);
 items.sort((a, b) => (b.firstSeen || '').localeCompare(a.firstSeen || ''));
 if (items.length > MAX_ITEMS) items = items.slice(0, MAX_ITEMS);
 

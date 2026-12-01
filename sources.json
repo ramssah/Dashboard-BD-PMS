@@ -10,6 +10,17 @@
    "trusted": true
   },
   {
+   "name": "IQT Hatchable register (full list)",
+   "type": "jsonfeed",
+   "url": "https://tender-intelligence-b8yp.hatchable.site/api/tenders",
+   "maxNew": 500,
+   "timeoutMs": 120000,
+   "note": "Wider Hatchable capture (latest 500 records, mostly unscreened). Kept only when the title clearly matches IQT work and the tender is still open. Works and supply tenders are left out unless the title also shows consultancy work.",
+   "minRelevance": "MEDIUM",
+   "excludeTitle": "\\b(travaux|fourniture|supply of|supply and|procurement of|purchase of|works? contract|construction of|rehabilitation of|maintenance of|vehicles?|equipment|furniture|catering|cleaning|security services|printing|software licen[cs]e)\\b",
+   "keepTitle": "consult|supervis|design|study|studies|feasibility|survey|advisory|assistance|\\bPMC\\b|\\bDPR\\b|master ?plan|capacity|\\bTA\\b|audit|expert|appraisal|inspection|\\betude"
+  },
+  {
    "name": "World Bank",
    "type": "worldbank",
    "rows": 200,
